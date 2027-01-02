@@ -7,7 +7,7 @@ create table if not exists apps (
 create table if not exists sources (
   id bigint generated always as identity primary key,
   name text not null unique, url text not null,
-  adapter text not null check (adapter in ('frankfurter','opentdb','thesportsdb','rss','json')),
+  adapter text not null check (adapter in ('frankfurter','opentdb','thesportsdb','rss','json','daleelak')),
   category text not null, config jsonb not null default '{}',
   interval_minutes int not null default 360 check (interval_minutes >= 15),
   reliability int not null default 50 check (reliability between 0 and 100),
@@ -101,4 +101,9 @@ insert into sources (name, url, adapter, category, interval_minutes, reliability
    'https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id=4328',
    'thesportsdb','sports',360,50,false,false,
    'Free key is for development only; publishing an app to a store needs a paid subscription.')
+on conflict (name) do nothing;
+
+insert into sources (name, url, adapter, category, interval_minutes, reliability, enabled, terms_verified, terms_note) values
+  ('Daleelak bank rates', 'https://getdaleelak.com/api/v1/feed.json', 'daleelak', 'economy', 60, 60, true, true,
+   'Free incl. commercial use. Show a visible Daleelak link and an indicative-rates note. No resale, no own public API, no long per-seller archive.')
 on conflict (name) do nothing;

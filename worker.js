@@ -47,6 +47,21 @@ export const adapters = {
       url: 'https://opentdb.com',
     }));
   },
+  // Egyptian bank/dealer buy-sell rates. One item per currency, latest values only (no per-seller history).
+  daleelak(text) {
+    const list = JSON.parse(text).assets;
+    if (!Array.isArray(list)) throw new Error('daleelak: assets missing');
+    const num = v => (typeof v === 'number' && v > 0 ? v : null);
+    return list.filter(a => /^[A-Z]{3}-EGP$/.test(a.id || '') && Array.isArray(a.sellers)).map(a => {
+      const base = a.id.slice(0, 3);
+      const sellers = a.sellers.map(s => ({ name: s.seller, name_ar: s.sellerAr, buy: num(s.buy), sell: num(s.sell) }))
+        .filter(s => s.name && (s.buy || s.sell));
+      return { kind: 'bank_rate', key: `bank:${base}`, title: `${base}/EGP`, published_at: isoDate(a.observedAt),
+        url: 'https://getdaleelak.com',
+        data: { base, quote: 'EGP', observed_at: a.observedAt, sellers, attribution: 'Daleelak',
+          note: 'indicative rates, not financial advice' } };
+    }).filter(i => i.data.sellers.length);
+  },
   thesportsdb(text) {
     return (JSON.parse(text).events || []).map(e => ({
       kind: 'event', key: `event:${norm(e.strEvent)}:${e.dateEvent}`, title: e.strEvent,
